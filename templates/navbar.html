@@ -1,0 +1,7 @@
+<div class="navbar">
+    <h2>Project Tracker</h2>
+
+    {% if session.get('role') %}
+    <a href="{{ url_for('auth.logout') }}">Logout</a>
+    {% endif %}
+</div>

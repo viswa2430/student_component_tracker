@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Manage Faculty</h2>
+
+<table>
+    <tr>
+        <th>Faculty ID</th>
+        <th>Name</th>
+    </tr>
+
+    {% for f in faculty %}
+    <tr>
+        <td>{{ f.faculty_id }}</td>
+        <td>{{ f.name }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

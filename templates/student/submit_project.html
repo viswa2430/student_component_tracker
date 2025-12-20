@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Submit Project{% endblock %}
+
+{% block content %}
+
+<h2>Submit Project</h2>
+
+<form method="POST" enctype="multipart/form-data">
+    <label>Project Title</label>
+    <input type="text" name="title" required>
+
+    <label>Description</label>
+    <textarea name="description" rows="4" required></textarea>
+
+    <label>Upload File</label>
+    <input type="file" name="project_file" required>
+
+    <button type="submit">Submit</button>
+</form>
+
+
+{% endblock %}

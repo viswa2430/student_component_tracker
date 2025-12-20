@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Faculty Dashboard{% endblock %}
+
+{% block content %}
+<h2>Faculty Dashboard</h2>
+<p>Review student project submissions and assign marks.</p>
+
+
+<table>
+    <tr>
+        <th>Student</th>
+        <th>Title</th>
+        <th>Submitted On</th>
+        <th>File</th>
+        <th>Mark</th>
+        <th>Action</th>
+    </tr>
+
+    {% for p in projects %}
+    <tr>
+        <td>{{ p.d_no }} - {{ p.name }}</td>
+        <td>{{ p.title }}</td>
+        <td>{{ p.submission_datetime }}</td>
+
+        <td>
+            {% if p.file_name %}
+            <a href="{{ url_for('static', filename='uploads/student_projects/' ~ p.file_name) }}" target="_blank">
+                View
+            </a>
+            {% else %}
+            No file
+            {% endif %}
+        </td>
+
+        <td>{{ p.mark if p.mark is not none else 'NA' }}</td>
+
+        <td>
+            <form method="POST" action="{{ url_for('faculty.assign_mark', project_id=p.project_id) }}">
+                <input type="number" name="mark" min="0" max="100" required style="width:70px;">
+
+                <button type="submit">Save</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}

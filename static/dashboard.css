@@ -1,0 +1,26 @@
+.dashboard-title {
+    margin-bottom: 15px;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 6px;
+}
+
+.card h3 {
+    margin-top: 0;
+}
+
+.btn {
+    padding: 6px 12px;
+    background: #2980b9;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #1f6391;
+}

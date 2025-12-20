@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<h2>Student Dashboard</h2>
+
+<a href="{{ url_for('student.submit_project') }}">Submit New Project</a>
+
+<table>
+    <tr>
+        <th>Title</th>
+        <th>Submitted On</th>
+        <th>Mark</th>
+    </tr>
+
+    {% for p in projects %}
+    <tr>
+        <td>{{ p.title }}</td>
+        <td>{{ p.submission_datetime }}</td>
+        <td>{{ p.mark or 'Not Evaluated' }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
