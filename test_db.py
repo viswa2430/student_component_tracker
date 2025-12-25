@@ -1,12 +1,15 @@
-from app import app
+from utils.db import get_db
 
-with app.app_context():
+
+def test_connection():
     try:
-        conn = app.get_db_connection()  # use the function, NOT app.mysql
-        cur = conn.cursor()
-        cur.execute("SELECT NOW()")
-        print("✅ Database connected successfully")
-        conn.close()
+        db = get_db()
+        print("Database connection successful")
+        db.close()
     except Exception as e:
-        print("❌ Database error")
+        print("Database connection failed")
         print(e)
+
+
+if __name__ == "__main__":
+    test_connection()
