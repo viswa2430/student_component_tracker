@@ -1,18 +1,85 @@
 {% extends 'base.html' %}
+
+{% block title %}Manage Faculty | Admin{% endblock %}
+
 {% block content %}
-<h2>Manage Faculty</h2>
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a></li>
+            <li class="breadcrumb-item active">Manage Faculty</li>
+        </ol>
+    </nav>
 
-<table>
-    <tr>
-        <th>Faculty ID</th>
-        <th>Name</th>
-    </tr>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Faculty Directory</h2>
+            <p class="text-muted">Monitor faculty workload and student assignments</p>
+        </div>
+        <button class="btn btn-primary shadow-sm">
+            <i class="bi bi-person-plus"></i> + Add New Faculty
+        </button>
+    </div>
 
-    {% for f in faculty %}
-    <tr>
-        <td>{{ f.faculty_id }}</td>
-        <td>{{ f.name }}</td>
-    </tr>
-    {% endfor %}
-</table>
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 py-3">Faculty ID</th>
+                            <th class="py-3">Name</th>
+                            <th class="py-3 text-center">Current Student Load</th>
+                            <th class="py-3 text-end pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in faculty %}
+                        <tr>
+                            <td class="ps-4">
+                                <span class="badge bg-secondary-subtle text-secondary fw-bold">{{ f.faculty_id }}</span>
+                            </td>
+                            <td>
+                                <div class="fw-bold">{{ f.name }}</div>
+                                <small class="text-muted">IT Department</small>
+                            </td>
+                            <td class="text-center">
+                                {% set count = f.student_count if f.student_count else 0 %}
+                                {% set percent = (count / 5) * 100 %}
+
+                                <div class="d-inline-block align-middle me-2" style="width: 100px;">
+                                    <div class="progress" style="height: 8px;">
+                                        <div class="progress-bar {% if count >= 5 %}bg-danger{% else %}bg-success{% endif %}"
+                                            role="progressbar"
+                                            style="--p-width: {{ percent }}%; width: var(--p-width) !important;"></div>
+                                    </div>
+                                </div>
+                                <span class="fw-bold {% if count >= 5 %}text-danger{% endif %}">
+                                    {{ count }}/5
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="btn-group btn-group-sm">
+                                    <a href="#" class="btn btn-outline-primary px-3">View Students</a>
+                                    <a href="#" class="btn btn-outline-dark px-3">Edit Profile</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <div class="alert alert-info border-0 shadow-sm d-flex align-items-center" role="alert">
+            <span class="fs-4 me-3">ℹ️</span>
+            <div>
+                <strong>Admin Tip:</strong> Faculty members highlighted in <span class="text-danger fw-bold">Red</span>
+                have reached their maximum limit of 5 students and cannot be assigned more.
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}

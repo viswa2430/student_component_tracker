@@ -24,10 +24,10 @@
             <tbody>
                 {% for row in records %}
                 <tr>
-                    <td>{{ row[0] }}</td>
-                    <td>{{ row[1] }}</td>
-                    <td>{{ row[2] }}</td>
-                    <td>{{ row[3] }}</td>
+                    <td>{{ row.student_name }}</td>
+                    <td>{{ row.project_title }}</td>
+                    <td>{{ row.mark }}</td>
+                    <td>{{ row.comments if row.comments else 'No remarks provided' }}</td>
                 </tr>
                 {% endfor %}
             </tbody>

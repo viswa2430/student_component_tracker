@@ -1,26 +1,73 @@
-.dashboard-title {
-    margin-bottom: 15px;
+/* Dashboard Specific Variables */
+:root {
+    --dash-sidebar-width: 260px;
+    --dash-primary: #2c3e50;
+    --dash-accent: #3498db;
+    --dash-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
 }
 
+/* Page Title Styling */
+.dashboard-title {
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+    color: var(--dash-primary);
+    border-left: 5px solid var(--dash-accent);
+    padding-left: 15px;
+}
+
+/* Enhanced Card Component */
 .card {
-    background: white;
-    padding: 15px;
-    margin-bottom: 15px;
-    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    /* Smoother corners */
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: var(--dash-shadow);
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1);
 }
 
 .card h3 {
     margin-top: 0;
+    font-size: 1.1rem;
+    color: #555;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
 }
 
-.btn {
-    padding: 6px 12px;
-    background: #2980b9;
+/* Custom Button Styling */
+.btn-dash {
+    padding: 10px 20px;
+    background: var(--dash-accent);
     color: white;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
     border: none;
-    cursor: pointer;
 }
 
-.btn:hover {
-    background: #1f6391;
+.btn-dash:hover {
+    background: #2980b9;
+    color: #fff;
+    box-shadow: 0 4px 8px rgba(52, 152, 219, 0.3);
+}
+
+/* Stats Widget Helper */
+.stat-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--dash-primary);
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }

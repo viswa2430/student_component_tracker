@@ -1,34 +1,146 @@
 {% extends 'base.html' %}
-{% block title %}Admin Dashboard{% endblock %}
+
+{% block title %}Admin Dashboard | Project Tracker{% endblock %}
 
 {% block content %}
-<h2>Admin Dashboard</h2>
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-dark">Administrative Overview</h2>
+        <div class="btn-group">
+            <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addStudentModal">+ Add Student</button>
+            <button class="btn btn-success btn-sm ms-2" data-bs-toggle="modal" data-bs-target="#addFacultyModal">+ Add Faculty</button>
+        </div>
+    </div>
 
-<h3>Students</h3>
-<table>
-    <tr>
-        <th>D.No</th>
-        <th>Name</th>
-    </tr>
-    {% for s in students %}
-    <tr>
-        <td>{{ s.d_no }}</td>
-        <td>{{ s.name }}</td>
-    </tr>
-    {% endfor %}
-</table>
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card bg-primary text-white shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <h6 class="text-uppercase small fw-bold text-white-50">Total Students</h6>
+                    <h2 class="display-5 fw-bold">{{ students|length }}</h2>
+                    <p class="mb-0 opacity-75">Active Learners</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-success text-white shadow-sm border-0 h-100">
+                <div class="card-body p-4">
+                    <h6 class="text-uppercase small fw-bold text-white-50">Total Faculty</h6>
+                    <h2 class="display-5 fw-bold">{{ faculty_list|length }}</h2>
+                    <p class="mb-0 opacity-75">Mentors Assigned</p>
+                </div>
+            </div>
+        </div>
+    </div>
 
-<h3>Faculty</h3>
-<table>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-    </tr>
-    {% for f in faculty_list %}
-    <tr>
-        <td>{{ f.faculty_id }}</td>
-        <td>{{ f.name }}</td>
-    </tr>
-    {% endfor %}
-</table>
+    <div class="row">
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Faculty Mentorship Load</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Faculty ID</th>
+                                    <th>Name</th>
+                                    <th>Current Students</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for f in faculty_list %}
+                                <tr>
+                                    <td class="fw-bold text-primary">{{ f.faculty_id }}</td>
+                                    <td>{{ f.name }}</td>
+                                    <td>
+                                        <span class="badge bg-info-subtle text-info px-3">{{ f.student_count }} Students</span>
+                                    </td>
+                                    <td>
+                                     <a href="{{ url_for('admin.manage_students', faculty_id=f.faculty_id) }}" 
+                                     class="btn btn-sm btn-outline-secondary">
+                                     View Students
+                                     </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Recent Student Enrollment</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group list-group-flush">
+                        {% for s in students[:8] %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <h6 class="mb-0 fw-bold text-dark">{{ s.name }}</h6>
+                                <small class="text-muted">D.No: {{ s.d_no }}</small>
+                            </div>
+                            <span class="badge bg-light text-dark border">Active</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addStudentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('admin.add_student') }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Quick Add Student</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" name="d_no" class="form-control mb-3" placeholder="D.No" required>
+                    <input type="text" name="name" class="form-control mb-3" placeholder="Full Name" required>
+                    <input type="password" name="password" class="form-control mb-3" placeholder="Password" required>
+                    <select name="faculty_id" class="form-select">
+                        <option value="">Assign Faculty (Optional)</option>
+                        {% for f in faculty_list %}
+                        <option value="{{ f.faculty_id }}">{{ f.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Add Student</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addFacultyModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{{ url_for('admin.add_faculty') }}" method="POST">
+                <div class="modal-header">
+                    <h5 class="modal-title">Quick Add Faculty</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" name="faculty_id" class="form-control mb-3" placeholder="Faculty ID" required>
+                    <input type="text" name="name" class="form-control mb-3" placeholder="Full Name" required>
+                    <input type="password" name="password" class="form-control mb-3" placeholder="Password" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Add Faculty</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 {% endblock %}

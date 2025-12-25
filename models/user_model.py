@@ -1,33 +1,27 @@
-from utils.db import fetch_one, fetch_all
+from utils.db import get_db
 
 
-class UserModel:
+def verify_user(table, id_column, user_id, password):
+    """Generic helper to verify credentials across different tables."""
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+    try:
+        # Use a parameterized query to prevent SQL injection
+        query = f"SELECT * FROM {table} WHERE {id_column} = %s AND password = %s"
+        cur.execute(query, (user_id, password))
+        user = cur.fetchone()
+        return user
+    finally:
+        cur.close()  # Always close the cursor to free up resources
 
-    @staticmethod
-    def admin_login(username, password):
-        return fetch_one(
-            "SELECT * FROM admin WHERE username=%s AND password=%s",
-            (username, password)
-        )
 
-    @staticmethod
-    def faculty_login(faculty_id, password):
-        return fetch_one(
-            "SELECT * FROM faculty WHERE faculty_id=%s AND password=%s",
-            (faculty_id, password)
-        )
+def student_login(d_no, password):
+    return verify_user("students", "d_no", d_no, password)
 
-    @staticmethod
-    def student_login(d_no, password):
-        return fetch_one(
-            "SELECT * FROM student WHERE d_no=%s AND password=%s",
-            (d_no, password)
-        )
 
-    @staticmethod
-    def get_all_students():
-        return fetch_all("SELECT d_no, name FROM student")
+def faculty_login(fid, password):
+    return verify_user("faculty", "faculty_id", fid, password)
 
-    @staticmethod
-    def get_all_faculty():
-        return fetch_all("SELECT faculty_id, name FROM faculty")
+
+def admin_login(username, password):
+    return verify_user("admin", "username", username, password)

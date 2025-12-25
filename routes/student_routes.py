@@ -1,55 +1,94 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, current_app
+from flask import Blueprint, render_template, session, redirect, url_for, request, flash, current_app
+from models.marks_model import get_marks
+from models.submission_model import submit_assignment, get_student_submission
 from utils.decorators import student_required
-from utils.db import fetch_all
-from utils.helpers import save_uploaded_file
-from models.project_model import ProjectModel
+from utils.db import get_db
+from werkzeug.utils import secure_filename
 import os
 
-student_bp = Blueprint('student', __name__, url_prefix='/student')
+student_bp = Blueprint("student", __name__, url_prefix="/student")
 
 
-@student_bp.route('/dashboard')
+@student_bp.route("/dashboard")
 @student_required
 def student_dashboard():
-    projects = fetch_all(
-        "SELECT * FROM project WHERE student_d_no=%s",
-        (session['d_no'],)
-    )
-    return render_template('student/student_dashboard.html', projects=projects)
+    d_no = session.get("user_id")
+    db = get_db()
+    cur = db.cursor(dictionary=True)
+
+    try:
+        cur.execute("""
+            SELECT *,
+            (jostel + test + assignment + library_assignment + mid_sem + end_sem) AS total_cia
+            FROM marks WHERE d_no = %s
+        """, (d_no,))
+        marks = cur.fetchone()
+
+        submission = get_student_submission(d_no)
+
+        return render_template(
+            "student/student_dashboard.html",
+            marks=marks,
+            submission=submission
+        )
+    finally:
+        cur.close()
 
 
-@student_bp.route('/submit_project', methods=['GET', 'POST'])
+@student_bp.route("/submit", methods=["GET", "POST"])
 @student_required
 def submit_project():
-    if request.method == 'POST':
-        title = request.form['title']
-        description = request.form['description']
-        file = request.files.get('project_file')
+    if request.method == "POST":
+        d_no = session.get("user_id")
 
-        if not file:
-            flash("Please upload a project file", "danger")
-            return redirect(url_for('student.submit_project'))
+        # ✅ Check file exists
+        if "project_file" not in request.files:
+            flash("No file part found", "danger")
+            return redirect(request.url)
 
+        file = request.files["project_file"]
+
+        if not file or file.filename == "":
+            flash("Please select a file", "danger")
+            return redirect(request.url)
+
+        # Form fields
+        title = request.form.get("title", "").strip()
+        description = request.form.get("description", "").strip()
+
+        # ✅ Safe filename
+        original_name = secure_filename(file.filename)
+        filename = f"{d_no}_{original_name}"
+
+        # ✅ Absolute upload directory (SAFE)
         upload_folder = os.path.join(
             current_app.root_path,
-            'static', 'uploads', 'student_projects'
+            "static",
+            "uploads",
+            "student_projects"
         )
 
-        file_name = save_uploaded_file(file, upload_folder)
+        # ✅ Always create folder safely
+        try:
+            os.makedirs(upload_folder, exist_ok=True)
+        except Exception as e:
+            flash(f"Folder creation failed: {str(e)}", "danger")
+            return redirect(request.url)
 
-        if not file_name:
-            flash("Invalid file type! Upload PDF / DOC / ZIP only.", "danger")
-            return redirect(url_for('student.submit_project'))
+        file_path = os.path.join(upload_folder, filename)
 
-        # Save project using MODEL (MVC correct)
-        ProjectModel.submit_project(
-            session['d_no'],
-            title,
-            description,
-            file_name
-        )
+        try:
+            # ✅ Save file
+            file.save(file_path)
 
-        flash("Project submitted successfully!", "success")
-        return redirect(url_for('student.student_dashboard'))
+            # ✅ Save record to DB
+            submit_assignment(d_no, filename, title, description)
 
-    return render_template('student/submit_project.html')
+            flash("Project submitted successfully!", "success")
+            return redirect(url_for("student.student_dashboard"))
+
+        except Exception as e:
+            flash(f"Upload Error: {str(e)}", "danger")
+            return redirect(request.url)
+
+    return render_template("student/submit_project.html")

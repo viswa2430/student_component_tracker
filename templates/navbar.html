@@ -1,7 +1,51 @@
-<div class="navbar">
-    <h2>Project Tracker</h2>
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center fw-bold" href="/" style="text-decoration: none;">
+            <span class="fs-3 me-2">🎓</span>
+            <span
+                style="color: #1a2a6c !important; letter-spacing: -0.5px; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                Project Tracker
+            </span>
+            <small class="d-none d-sm-inline fw-light text-warning"
+                style="margin-left: 5px; border-left: 1px solid #ccc; padding-left: 8px;">IT Dept</small>
+        </a>
 
-    {% if session.get('role') %}
-    <a href="{{ url_for('auth.logout') }}">Logout</a>
-    {% endif %}
-</div>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-center">
+                {% if session.get('role') %}
+                <li class="nav-item">
+                    <span class="nav-link text-dark me-lg-3">
+                        Hello, <strong class="text-primary">{{ session.get('name') }}</strong>
+                    </span>
+                </li>
+
+                {% if session.get('role') == 'admin' %}
+                <li class="nav-item"><a class="nav-link px-3" href="{{ url_for('admin.admin_dashboard') }}">Admin
+                        Home</a></li>
+                {% elif session.get('role') == 'faculty' %}
+                <li class="nav-item"><a class="nav-link px-3" href="{{ url_for('faculty.faculty_dashboard') }}">Student
+                        Grading</a></li>
+                {% elif session.get('role') == 'student' %}
+                <li class="nav-item"><a class="nav-link px-3" href="{{ url_for('student.student_dashboard') }}">My
+                        Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link px-3" href="{{ url_for('student.submit_project') }}">Submit
+                        Project</a></li>
+                {% endif %}
+
+                <li class="nav-item ms-lg-2">
+                    <a class="btn btn-outline-danger btn-sm px-4 rounded-pill"
+                        href="{{ url_for('auth.logout') }}">Logout</a>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link active text-primary fw-bold" href="{{ url_for('auth.login') }}">Login Portal</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>

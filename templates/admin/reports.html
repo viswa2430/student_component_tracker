@@ -1,45 +1,124 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <title>Reports</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
+{% block title %}Academic Reports | Admin{% endblock %}
 
-<body>
-    <div class="reports-container">
-        <h2>Submission & Evaluation Reports</h2>
-
-        {% if records %}
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>Student Name</th>
-                    <th>Project Title</th>
-                    <th>Submission Status</th>
-                    <th>Marks</th>
-                    <th>Remarks</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for row in records %}
-                <tr>
-                    <td>{{ row[0] }}</td>
-                    <td>{{ row[1] }}</td>
-                    <td>{{ row[2] }}</td>
-                    <td>{{ row[3] if row[3] else 'N/A' }}</td>
-                    <td>{{ row[4] if row[4] else 'N/A' }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <p>No records found.</p>
-        {% endif %}
-
-        <a href="{{ url_for('admin.admin_dashboard') }}">Back to Dashboard</a>
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-end mb-4 no-print">
+        <div>
+            <h2 class="fw-bold"><span class="text-primary">📋</span> Evaluation Reports</h2>
+            <p class="text-muted mb-0">Comprehensive summary of student project performance and grading status.</p>
+        </div>
+        <div class="btn-group">
+            <button onclick="window.print()" class="btn btn-outline-dark shadow-sm">
+                🖨️ Print Report
+            </button>
+            <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-primary shadow-sm">
+                Back to Dashboard
+            </a>
+        </div>
     </div>
-</body>
 
-</html>
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card border-0 shadow-sm bg-primary text-white">
+                <div class="card-body py-3 d-flex justify-content-around text-center">
+                    <div>
+                        <small class="d-block text-white-50">Total Records</small>
+                        <span class="h4 fw-bold">{{ records|length }}</span>
+                    </div>
+                    <div class="vr"></div>
+                    <div>
+                        <small class="d-block text-white-50">Department</small>
+                        <span class="h4 fw-bold">Information Technology</span>
+                    </div>
+                    <div class="vr"></div>
+                    <div>
+                        <small class="d-block text-white-50">Report Date</small>
+                        <span class="h4 fw-bold" id="currentDate"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            {% if records %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-4">Student Name</th>
+                            <th>Project Title</th>
+                            <th>Status</th>
+                            <th class="text-center">Marks / 100</th>
+                            <th>Faculty Feedback</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in records %}
+                        <tr>
+                            <td class="ps-4 fw-bold text-dark">{{ row['student_name'] }}</td>
+                            <td>{{ row['project_title'] }}</td>
+                            <td>
+                                {% if row['mark'] %}
+                                <span
+                                    class="badge bg-success-subtle text-success border border-success">Completed</span>
+                                {% else %}
+                                <span class="badge bg-warning-subtle text-warning border border-warning">In
+                                    Progress</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if row['mark'] %}
+                                <span
+                                    class="fw-bold {% if row['mark'] < 40 %}text-danger{% else %}text-primary{% endif %}">
+                                    {{ row['mark'] }}
+                                </span>
+                                {% else %}
+                                <span class="text-muted small">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted small italic">
+                                {{ row['comments'] if row['comments'] else 'No remarks provided' }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <h1 class="display-1 text-muted">📊</h1>
+                <p class="lead text-muted">No evaluation records found for the current selection.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-GB', {
+        day: 'numeric', month: 'short', year: 'numeric'
+    });
+</script>
+
+<style>
+    /* Print-specific styles to hide buttons when printing to PDF */
+    @media print {
+
+        .no-print,
+        .navbar,
+        .footer,
+        .btn-group {
+            display: none !important;
+        }
+
+        .card {
+            box-shadow: none !important;
+            border: 1px solid #dee2e6 !important;
+        }
+    }
+</style>
+{% endblock %}

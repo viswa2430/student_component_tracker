@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Manage Marks | Faculty Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 80px;">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0">Update Student Marks</h5>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('faculty.update') }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Select Student</label>
+                            <select name="student_d_no" id="studentSelector" class="form-select" required>
+                                <option value="" disabled selected>Choose a student...</option>
+                                {% for s in students_marks %}
+                                <option value="{{ s.d_no }}" 
+                                        data-jostel="{{ s.jostel }}"
+                                        data-test="{{ s.test }}"
+                                        data-assign="{{ s.assignment }}"
+                                        data-lib="{{ s.library_assignment }}"
+                                        data-mid="{{ s.mid_sem }}"
+                                        data-end="{{ s.end_sem }}">
+                                    {{ s.name }} ({{ s.d_no }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-6 mb-2">
+                                <label class="small fw-bold">Jostel (15)</label>
+                                <input type="number" name="jostel_marks" id="in_jostel" class="form-control" min="0" max="15" value="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="small fw-bold">Test (10)</label>
+                                <input type="number" name="test_marks" id="in_test" class="form-control" min="0" max="10" value="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="small fw-bold">Assignment (10)</label>
+                                <input type="number" name="assignment_marks" id="in_assign" class="form-control" min="0" max="10" value="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="small fw-bold">Library (5)</label>
+                                <input type="number" name="library_assignment_marks" id="in_lib" class="form-control" min="0" max="5" value="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="small fw-bold">Mid Sem (30)</label>
+                                <input type="number" name="mid_sem_marks" id="in_mid" class="form-control" min="0" max="30" value="0">
+                            </div>
+                            <div class="col-6 mb-2">
+                                <label class="small fw-bold">End Sem (30)</label>
+                                <input type="number" name="end_sem_marks" id="in_end" class="form-control" min="0" max="30" value="0">
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">💾 Save Marks</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 fw-bold">Student Performance List</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Comp (40)</th>
+                                    <th>CIA (100)</th>
+                                    <th>Eligibility</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for m in students_marks %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">{{ m.name }}</div>
+                                        <small class="text-muted">{{ m.d_no }}</small>
+                                    </td>
+                                    <td>
+                                        {% set comp = m.assignment + m.test + m.jostel + m.library_assignment %}
+                                        <span class="fw-bold text-primary">{{ comp }}/40</span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold">{{ m.total_cia }}/100</div>
+                                    </td>
+                                    <td>
+                                        {% if m.total_cia >= 40 %}
+                                        <span class="badge bg-success-subtle text-success border border-success">Eligible</span>
+                                        {% else %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger">Not Eligible</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-fill marks when a student is selected
+document.getElementById('studentSelector').addEventListener('change', function() {
+    const selected = this.options[this.selectedIndex];
+    document.getElementById('in_jostel').value = selected.getAttribute('data-jostel');
+    document.getElementById('in_test').value = selected.getAttribute('data-test');
+    document.getElementById('in_assign').value = selected.getAttribute('data-assign');
+    document.getElementById('in_lib').value = selected.getAttribute('data-lib');
+    document.getElementById('in_mid').value = selected.getAttribute('data-mid');
+    document.getElementById('in_end').value = selected.getAttribute('data-end');
+});
+</script>
+{% endblock %}

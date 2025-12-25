@@ -1,0 +1,12 @@
+# Python compiled files
+__pycache__/
+*.pyc
+
+# VSCode settings
+.vscode/
+
+# Flask environment
+.flaskenv
+
+# Uploads (optional: prevent committing uploaded files)
+static/uploads/student_projects/

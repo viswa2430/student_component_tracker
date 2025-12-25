@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Project Submissions | Tracker{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Project Repository</h2>
+            <p class="text-muted">Review and manage all student project submissions</p>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-primary px-3 py-2">Total Submissions: {{ projects|length }}</span>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4 bg-light">
+        <div class="card-body">
+            <div class="row g-2">
+                <div class="col-md-10">
+                    <input type="text" class="form-control" placeholder="Search by student name or project title...">
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-dark w-100">Search</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-4">Student Info</th>
+                            <th>Project Details</th>
+                            <th>Submission Date</th>
+                            <th>Status</th>
+                            <th class="text-center">Marks</th>
+                            <th class="text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in projects %}
+                        <tr>
+                            <td class="ps-4">
+                                <div class="fw-bold text-dark">{{ p.student_name }}</div>
+                                <small class="text-muted">{{ p.student_d_no }}</small>
+                            </td>
+
+                            <td>
+                                <div class="fw-bold text-primary">{{ p.title }}</div>
+                                <small class="text-truncate d-inline-block" style="max-width: 200px;">
+                                    {{ p.description[:50] }}...
+                                </small>
+                            </td>
+
+                            <td>
+                                <div class="small">{{ p.submission_datetime.strftime('%d %b %Y') }}</div>
+                                <div class="text-muted extra-small">{{ p.submission_datetime.strftime('%I:%M %p') }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {% if p.mark and p.mark > 0 %}
+                                <span class="badge bg-success-subtle text-success border border-success">Graded</span>
+                                {% else %}
+                                <span class="badge bg-warning-subtle text-warning border border-warning">Pending</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+                                <span class="fw-bold fs-5">{{ p.mark if p.mark else '-' }}</span>
+                                <small class="text-muted">/100</small>
+                            </td>
+
+                            <td class="text-end pe-4">
+                                <a href="{{ url_for('static', filename='uploads/student_projects/' + p.file_name) }}"
+                                    class="btn btn-sm btn-outline-primary" download>
+                                    📥 Download
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5">
+                                <div class="text-muted">
+                                    <span class="display-1 d-block mb-3">📂</span>
+                                    <h5>No projects submitted yet.</h5>
+                                    <p>Encourage students to upload their work via the student portal.</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

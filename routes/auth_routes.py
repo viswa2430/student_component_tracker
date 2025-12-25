@@ -1,54 +1,58 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session
-from utils.db import fetch_one
+from flask import Blueprint, render_template, request, redirect, url_for, session, flash
+from models.user_model import student_login, faculty_login, admin_login
 
-# Specify template folder for this blueprint
-auth_bp = Blueprint(
-    'auth', __name__, template_folder='templates', url_prefix='')
+auth_bp = Blueprint("auth", __name__)
 
 
-@auth_bp.route('/login', methods=['GET', 'POST'])
+@auth_bp.route("/", methods=["GET", "POST"])
 def login():
-    if request.method == 'POST':
-        role = request.form['role']
-        username = request.form['username']
-        password = request.form['password']
+    if request.method == "POST":
+        role = request.form.get("role")
+        username = request.form.get("username")
+        password = request.form.get("password")
 
-        if role == 'admin':
-            user = fetch_one(
-                "SELECT * FROM admin WHERE username=%s AND password=%s",
-                (username, password)
-            )
-            if user:
-                session['role'] = 'admin'
-                session['admin_id'] = user['admin_id']
-                return redirect(url_for('admin.admin_dashboard'))
+        user_data = None
+        target_route = ""
+        temp_user_id = None  # Temporary holder
 
-        elif role == 'faculty':
-            user = fetch_one(
-                "SELECT * FROM faculty WHERE faculty_id=%s AND password=%s",
-                (username, password)
-            )
-            if user:
-                session['role'] = 'faculty'
-                session['faculty_id'] = user['faculty_id']
-                return redirect(url_for('faculty.faculty_dashboard'))
+        # 1. Verify credentials and capture the correct ID field
+        if role == "student":
+            user_data = student_login(username, password)
+            if user_data:
+                temp_user_id = user_data["d_no"]
+                target_route = "student.student_dashboard"
 
-        elif role == 'student':
-            user = fetch_one(
-                "SELECT * FROM student WHERE d_no=%s AND password=%s",
-                (username, password)
-            )
-            if user:
-                session['role'] = 'student'
-                session['d_no'] = user['d_no']
-                return redirect(url_for('student.student_dashboard'))
+        elif role == "faculty":
+            user_data = faculty_login(username, password)
+            if user_data:
+                temp_user_id = user_data["faculty_id"]
+                target_route = "faculty.faculty_dashboard"
 
-        flash("Invalid login credentials", "danger")
+        elif role == "admin":
+            user_data = admin_login(username, password)
+            if user_data:
+                temp_user_id = user_data["username"]
+                target_route = "admin.admin_dashboard"
 
-    return render_template('auth/login.html')
+        # 2. Process Successful Login
+        if user_data:
+            session.clear()  # CLEAR FIRST to remove old session data
+
+            # SET KEYS AFTER CLEARING
+            session["user_id"] = temp_user_id
+            session["role"] = role
+            session["name"] = user_data.get("name", user_data.get("username"))
+
+            flash(f"Welcome {session['name']}!", "success")
+            return redirect(url_for(target_route))
+        else:
+            flash(f"Invalid {role} credentials", "danger")
+
+    return render_template("auth/login.html")
 
 
-@auth_bp.route('/logout')
+@auth_bp.route("/logout")
 def logout():
     session.clear()
-    return redirect(url_for('auth.login'))
+    flash("You have been logged out.", "success")
+    return redirect(url_for("auth.login"))

@@ -1,22 +1,67 @@
 {% extends 'base.html' %}
-{% block title %}Submit Project{% endblock %}
+
+{% block title %}Submit Project | Student Portal{% endblock %}
 
 {% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-lg border-0">
+            <div class="card-header bg-primary text-white p-4">
+                <h3 class="mb-0 fw-bold">📤 Submit Your Work</h3>
+                <p class="mb-0 opacity-75 small">Fill in the details below to upload your project files.</p>
+            </div>
 
-<h2>Submit Project</h2>
+            <div class="card-body p-4">
+                <form action="{{ url_for('student.submit_project') }}" method="POST" enctype="multipart/form-data"
+                    id="uploadForm">
 
-<form method="POST" enctype="multipart/form-data">
-    <label>Project Title</label>
-    <input type="text" name="title" required>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Project Title</label>
+                        <input type="text" name="title" class="form-control form-control-lg"
+                            placeholder="Enter project title" required>
+                    </div>
 
-    <label>Description</label>
-    <textarea name="description" rows="4" required></textarea>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Brief Description</label>
+                        <textarea name="description" class="form-control" rows="4"
+                            placeholder="Explain your work briefly" required></textarea>
+                    </div>
 
-    <label>Upload File</label>
-    <input type="file" name="project_file" required>
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Project File (PDF / DOC / ZIP)</label>
+                        <input type="file" name="project_file" id="inputGroupFile02" class="form-control"
+                            accept=".pdf,.doc,.docx,.zip,.rar" required>
+                        <div class="form-text text-danger">Maximum size: 5 MB</div>
+                    </div>
 
-    <button type="submit">Submit</button>
-</form>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            Submit Project
+                        </button>
+                        <a href="{{ url_for('student.student_dashboard') }}" class="btn btn-light btn-sm">
+                            Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
 
+            <div class="card-footer bg-light text-center p-3">
+                <small class="text-muted">
+                    Once submitted, your faculty can view and download your file.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
 
+<script>
+    document.getElementById("uploadForm").onsubmit = function () {
+        const file = document.getElementById("inputGroupFile02").files[0];
+        if (file && file.size > 5 * 1024 * 1024) {
+            alert("File size must be less than 5 MB.");
+            return false;
+        }
+        return true;
+    };
+</script>
 {% endblock %}

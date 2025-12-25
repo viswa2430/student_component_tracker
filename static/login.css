@@ -1,35 +1,71 @@
+/* Modern Background with Gradient */
 body {
-    background: #2c3e50;
-    font-family: Arial;
+    background: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
+/* Card-style Login Box */
 .login-box {
-    background: white;
-    width: 300px;
-    padding: 20px;
-    margin: 100px auto;
+    background: #ffffff;
+    width: 360px;
+    padding: 40px;
+    border-radius: 12px;
     text-align: center;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
 }
 
-/* FIX: make select, input & button same size */
+.login-box h2 {
+    color: #2c3e50;
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+/* Unified Sizing & Better UI */
 input,
 select,
 button {
     width: 100%;
-    padding: 10px;
-    margin: 8px 0;
-    font-size: 14px;
+    padding: 12px 15px;
+    margin: 10px 0;
+    font-size: 15px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
     box-sizing: border-box;
-    /* ⭐ KEY LINE */
+    /* Essential for alignment */
+    transition: all 0.3s ease;
 }
 
+/* Focus Effect for Inputs */
+input:focus,
+select:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+}
+
+/* Enhanced Button */
 button {
     background: #2c3e50;
     color: white;
     border: none;
+    font-weight: 600;
+    margin-top: 20px;
     cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
 button:hover {
     background: #34495e;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+button:active {
+    transform: translateY(0);
 }
